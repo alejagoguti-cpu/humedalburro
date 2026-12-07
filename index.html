@@ -1786,6 +1786,9 @@ window.onerror = function(msg, url, line, col, error) {
   // Si la miniatura falla se usa la foto original.
   function thumbUrl(u) {
     if (!u) return u;
+    // static.inaturalist.org no permite CORS: copia local en assets/thumbs/inat/<id>.jpg
+    const st = u.match(/static\.inaturalist\.org\/photos\/(\d+)\//);
+    if (st) return "./assets/thumbs/inat/" + st[1] + ".jpg";
     if (u.indexOf("inaturalist-open-data") >= 0) return u.replace(/\/(medium|large|original)\.(jpe?g|png)$/i, "/small.$2");
     const m = u.match(/^\.?\/?assets\/(fotos\/.+)\.[a-z0-9]+$/i);
     return m ? "./assets/thumbs/" + m[1] + ".webp" : u;
@@ -4014,7 +4017,7 @@ window.onerror = function(msg, url, line, col, error) {
     if (src) {
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.src = src;
+      img.src = /static\.inaturalist\.org/.test(src) ? thumbUrl(src) : src;
       subImgCache[node.id] = img;
       return img;
     }
