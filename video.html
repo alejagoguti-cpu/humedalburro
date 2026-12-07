@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Biótica Kennedy · Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fraunces:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root { --sage:#84A48B; --gold:#E7C878; --ink:#05080a; --txt:#f1f5f2; --mut:#9fb3a5; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--ink); color:var(--txt); font-family:Inter, system-ui, sans-serif; overflow:hidden; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; }
+  /* el video manda: nadie toca la interfaz salvo el cursor del video */
+  #escudo { position:fixed; inset:0; z-index:5; }
+
+  #cursor { position:fixed; left:0; top:0; z-index:40; width:44px; height:44px; pointer-events:none; opacity:0;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); transform: translate(-3px,-2px); }
+  .onda { position:fixed; z-index:39; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%;
+    border:2px solid var(--gold); pointer-events:none; }
+  .marco { position:fixed; z-index:38; border:2px solid var(--gold); border-radius:10px; pointer-events:none;
+    box-shadow:0 0 0 4px rgba(231,200,120,.18), 0 0 26px rgba(231,200,120,.55); }
+
+  #cap { position:fixed; left:50%; bottom:17vh; z-index:30; transform:translateX(-50%); width:min(860px, calc(100% - 32px));
+    text-align:center; pointer-events:none; }
+  #cap .k { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+  #cap .t { font-family:Fraunces, Georgia, serif; font-weight:600; font-size:clamp(26px, 4vw, 50px); line-height:1.05; margin-top:8px;
+    text-shadow:0 2px 24px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
+  #cap .t em { font-style:italic; color:var(--sage); font-weight:500; }
+  #cap .s { margin-top:10px; font-size:clamp(14px, 1.5vw, 18px); color:#dbe5de; text-shadow:0 1px 12px rgba(0,0,0,.95); }
+  #cap .s b { color:var(--gold); font-variant-numeric:tabular-nums; }
+  #cap::before { content:""; position:absolute; inset:-60px -20vw -8vh; z-index:-1;
+    background:radial-gradient(ellipse at 50% 70%, rgba(0,0,0,.62), transparent 68%); }
+
+  #cortina { position:fixed; inset:0; z-index:50; background:var(--ink); display:grid; place-items:center; text-align:center; padding:16px; }
+  #cortina .k { font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); }
+  #cortina h1 { font-family:Fraunces, Georgia, serif; font-weight:600; font-size:clamp(34px, 6vw, 84px); line-height:1; margin:14px 0 10px; }
+  #cortina h1 em { color:var(--sage); font-style:italic; font-weight:500; }
+  #cortina p { color:var(--mut); margin:0 0 28px; font-size:clamp(14px, 1.6vw, 19px); }
+  #play { font:600 14px Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); background:var(--gold);
+    border:0; border-radius:999px; padding:15px 30px; cursor:pointer; }
+  #play[disabled] { opacity:.45; cursor:wait; }
+  #cortina .hint { margin-top:16px; font-size:12px; color:#6f8577; }
+
+  #barra { position:fixed; left:0; bottom:0; height:3px; width:0; z-index:45; background:linear-gradient(90deg, var(--sage), var(--gold)); }
+  #pausa { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:45; font-size:12px; letter-spacing:.2em;
+    color:var(--gold); background:rgba(5,8,10,.8); padding:8px 14px; border-radius:999px; display:none; }
+  #fin { position:fixed; inset:0; z-index:48; display:grid; place-items:center; text-align:center; pointer-events:none; opacity:0;
+    background:radial-gradient(ellipse at center, rgba(5,8,10,.55), rgba(5,8,10,.92)); }
+  #fin h2 { font-family:Fraunces, Georgia, serif; font-size:clamp(30px, 5vw, 66px); margin:0 0 12px; }
+  #fin h2 em { color:var(--sage); font-weight:500; }
+  #fin p { color:var(--mut); margin:0; }
+</style>
+</head>
+<body>
+<iframe id="app" src="index.html" title="Red de Interacciones Bióticas de Kennedy"></iframe>
+<div id="escudo"></div>
+
+<svg id="cursor" viewBox="0 0 24 24"><path d="M3 2 L3 19 L8 14.5 L11.2 21.5 L14 20.3 L10.9 13.4 L17.5 13.4 Z" fill="#fff" stroke="#05080a" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<div id="cap"></div>
+<div id="barra"></div>
+<div id="pausa">PAUSA · espacio para seguir</div>
+<div id="fin"><div><h2>La red <em>vive</em> en el territorio</h2><p>Humedales El Burro · La Vaca · El Techo — Kennedy, Bogotá</p></div></div>
+
+<div id="cortina">
+  <div>
+    <div class="k">Humedales de Kennedy</div>
+    <h1>Red de <em>interacciones</em> bióticas</h1>
+    <p>Las capas se apagan, se prenden una por una y la red se materializa sobre el territorio.</p>
+    <button id="play" disabled>Cargando la red…</button>
+    <div class="hint">Espacio = pausa · R = empezar de nuevo</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const fr = document.getElementById('app');
+const cur = document.getElementById('cursor');
+const cap = document.getElementById('cap');
+const barra = document.getElementById('barra');
+let W, D;                       // ventana y documento de la red
+let pausado = false;
+const AUTO = /[?&]auto/.test(location.search);
+
+/* ---------- tiempo que respeta la pausa ---------- */
+function esperar(ms) {
+  return new Promise(res => {
+    let t = 0, last = performance.now();
+    (function tick() {
+      const now = performance.now();
+      if (!pausado) t += now - last;
+      last = now;
+      if (t >= ms) res(); else setTimeout(tick, 40);
+    })();
+  });
+}
+const mientras = (tw) => new Promise(res => { tw.eventCallback('onComplete', res); });
+
+/* ---------- subtítulo ---------- */
+function decir(k, t, s = '') {
+  const html = `<div class="k">${k}</div><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ''}`;
+  gsap.killTweensOf(cap);
+  return gsap.timeline()
+    .to(cap, { autoAlpha: 0, y: 10, duration: cap.innerHTML ? 0.25 : 0 })
+    .call(() => { cap.innerHTML = html; })
+    .fromTo(cap, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' });
+}
+function callar() { gsap.to(cap, { autoAlpha: 0, duration: 0.4 }); }
+
+/* ---------- cursor que presiona los botones reales ---------- */
+let cx = innerWidth * 0.5, cy = innerHeight * 0.62;
+gsap.set(cur, { x: cx, y: cy });
+function el(sel) { return typeof sel === 'string' ? D.querySelector(sel) : sel; }
+async function pulsar(sel, { sinClick = false } = {}) {
+  const e = el(sel);
+  if (!e) { console.warn('no existe', sel); return; }
+  e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const r = e.getBoundingClientRect();
+  if (!r.width) { if (!sinClick) e.click(); return; }
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  gsap.to(cur, { opacity: 1, duration: 0.25 });
+  const dist = Math.hypot(x - cx, y - cy);
+  await mientras(gsap.to(cur, { x, y, duration: Math.min(1.1, 0.35 + dist / 1600), ease: 'power3.inOut' }));
+  cx = x; cy = y;
+  await esperar(140);
+  // marco + onda + presión
+  const m = document.createElement('div'); m.className = 'marco';
+  Object.assign(m.style, { left: r.left - 5 + 'px', top: r.top - 5 + 'px', width: r.width + 10 + 'px', height: r.height + 10 + 'px' });
+  document.body.appendChild(m);
+  gsap.fromTo(m, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power2.out' });
+  gsap.to(m, { opacity: 0, duration: 0.6, delay: 1.1, onComplete: () => m.remove() });
+  const o = document.createElement('div'); o.className = 'onda';
+  Object.assign(o.style, { left: x + 'px', top: y + 'px' });
+  document.body.appendChild(o);
+  gsap.fromTo(o, { scale: 0.4, opacity: 1 }, { scale: 4.2, opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => o.remove() });
+  gsap.fromTo(cur, { scale: 1 }, { scale: 0.82, duration: 0.09, yoyo: true, repeat: 1 });
+  if (!sinClick) e.click();
+  await esperar(220);
+}
+function cursorFuera() { gsap.to(cur, { opacity: 0, duration: 0.4 }); }
+
+const txt = (sel) => (D.querySelector(sel)?.innerText || '').trim();
+const num = (sel) => parseInt(txt(sel).replace(/\D/g, ''), 10) || 0;
+const fmt = (n) => n.toLocaleString('es-CO');
+
+/* ---------- datos de las capas (los de la red) ---------- */
+const CATS = [
+  { t: 'Flora & <em>arbolado</em>', s: 'censo SIGAU' },
+  { t: 'Aves', s: 'acuáticas y de dosel' },
+  { t: 'Mamíferos', s: 'mastofauna' },
+  { t: 'Moluscos', s: 'caracoles y babosas' },
+  { t: 'Anfibios', s: 'ranas y salamandras' },
+  { t: 'Reptiles', s: 'serpientes y lagartos' },
+];
+const INTER = ['Depredación', 'Herbivoría', 'Dispersión', 'Mutualismo', 'Nidificación', 'Visita floral', 'Anidamiento', 'Parasitismo', 'Competencia'];
+
+/* ---------- guion ---------- */
+const PASOS = 1 + 2 + CATS.length + INTER.length + 4 + 3 + 1 + 4 + 2;
+let hecho = 0;
+const avanza = () => { hecho++; gsap.to(barra, { width: (hecho / PASOS * 100) + '%', duration: 0.6 }); };
+
+async function guion() {
+  // 0. la red completa, tal como está
+  const totalEsp = [0,1,2,3,4,5].reduce((a, i) => a + num('#badgeCat' + i), 0);
+  decir('Humedales de Kennedy', 'La red <em>completa</em>', `<b>${fmt(totalEsp)}</b> especies y sus relaciones ecológicas`);
+  avanza(); await esperar(4200);
+
+  // 1. apagar todo
+  decir('Paso 1', 'Apagamos <em>todas</em> las capas', 'para construir la red desde cero');
+  await esperar(900);
+  await pulsar('[onclick="toggleAllCats(false)"]'); avanza();
+  await esperar(500);
+  await pulsar('[onclick="toggleAllInteractions(false)"]'); avanza();
+  await esperar(1600);
+
+  // 2. las especies aparecen capa por capa
+  let acum = 0;
+  for (let i = 0; i < CATS.length; i++) {
+    await pulsar('#catCard' + i);
+    const n = num('#badgeCat' + i); acum += n;
+    decir(`Capa ${i + 1} de ${CATS.length} · especies`, CATS[i].t, `<b>+${fmt(n)}</b> ${CATS[i].s} · ${fmt(acum)} en la red`);
+    avanza(); await esperar(i === 0 ? 3600 : 2900);
+  }
+
+  // 3. las relaciones se tejen una por una
+  decir('Paso 2', 'Ahora se <em>tejen</em> las relaciones', 'nueve tipos de interacción ecológica');
+  await esperar(2200);
+  for (let i = 0; i < INTER.length; i++) {
+    await pulsar('#interItem' + i);
+    const n = num('#badgeInter' + i);
+    decir(`Interacción ${i + 1} de ${INTER.length}`, INTER[i], n ? `<b>${fmt(n)}</b> relaciones` : '');
+    avanza(); await esperar(2500);
+  }
+
+  // 4. leer la red
+  decir('Paso 3', 'Leer la <em>red</em>', 'la misma red, cuatro lecturas');
+  await esperar(1800);
+  const VISTAS = [
+    ['#gpViewcommunity', 'Comunidades', 'grupos de especies que interactúan entre sí'],
+    ['#gpViewdegree', 'Conectividad', 'las especies más conectadas sostienen la red'],
+    ['#gpViewbridges', 'Especies <em>puente</em>', 'las que unen comunidades distintas'],
+    ['#gpViewtaxonomy', 'Por grupo <em>taxonómico</em>', 'de vuelta a los colores de cada capa'],
+  ];
+  for (const [s, t, d] of VISTAS) { await pulsar(s); decir('Lectura', t, d); avanza(); await esperar(3000); }
+
+  const DISP = [
+    ['#btnLayoutClust', 'Agrupada', 'cada grupo en su propio núcleo'],
+    ['#btnLayoutConc', 'Concéntrica', 'de las más conectadas al borde'],
+    ['#btnLayoutHyp', 'Hiperbólica', 'la vista completa de la red'],
+  ];
+  for (const [s, t, d] of DISP) { await pulsar(s); decir('Disposición 3D', t, d); avanza(); await esperar(3100); }
+
+  // 5. materializar
+  decir('Paso 4', '<em>Materializar</em>', 'la red baja al territorio de Kennedy');
+  await esperar(1400);
+  await pulsar('#btnPlayTransition'); avanza();
+  await esperar(4200);
+  const LUG = [
+    ['[data-waypoint="burro"]', 'Humedal <em>El Burro</em>'],
+    ['[data-waypoint="vaca"]', 'Humedal <em>La Vaca</em>'],
+    ['[data-waypoint="techo"]', 'Humedal <em>El Techo</em>'],
+    ['[data-waypoint="perspective"]', 'Perspectiva del <em>humedal</em>'],
+  ];
+  for (const [s, t] of LUG) { await pulsar(s); decir('Territorio', t, 'cada punto es una especie en su lugar'); avanza(); await esperar(4300); }
+
+  // 6. volver a la red y cierre
+  decir('Paso 5', 'De vuelta a la <em>red</em>', '');
+  await pulsar('#btnPlayTransition'); avanza();
+  await esperar(3600);
+  cursorFuera(); callar(); avanza();
+  gsap.to('#fin', { opacity: 1, duration: 1.4 });
+}
+
+/* ---------- arranque ---------- */
+async function listo() {
+  W = fr.contentWindow; D = fr.contentDocument;
+  for (let i = 0; i < 300 && !(W.toggleAllCats && D.getElementById('badgeCat0') && W.gsap); i++) await esperar(100);
+  W.__materializar = true;                      // nodos y aristas aparecen con animación
+  const st = D.createElement('style');          // el video oculta las herramientas de edición
+  st.textContent = '#camInspectorBox, #chatWidgetBtn, .chat-widget-btn, #faqChatWidget { display:none !important; }';
+  D.head.appendChild(st);
+  try { W.closeWelcomeModal?.(); } catch (e) {}
+  const drawer = D.getElementById('sideDrawer');
+  if (drawer?.classList.contains('collapsed')) W.toggleSideDrawer();
+  const b = document.getElementById('play');
+  b.disabled = false; b.textContent = '▶  Reproducir';
+  b.onclick = empezar;
+  if (AUTO) setTimeout(empezar, 1500);
+}
+let corriendo = false;
+async function empezar() {
+  if (corriendo) return; corriendo = true;
+  await mientras(gsap.to('#cortina', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }));
+  await guion();
+}
+fr.addEventListener('load', listo);
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); pausado = !pausado; document.getElementById('pausa').style.display = pausado ? 'block' : 'none';
+    pausado ? gsap.globalTimeline.pause() : gsap.globalTimeline.resume(); }
+  if (e.key === 'r' || e.key === 'R') location.reload();
+});
+</script>
+</body>
+</html>

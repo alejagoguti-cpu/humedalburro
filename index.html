@@ -2159,6 +2159,9 @@ window.onerror = function(msg, url, line, col, error) {
     function updateEdgeLinesGeometry() {
     const activeEdgesList = [];
     const interCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+    // video.html activa window.__materializar: las aristas nuevas crecen de un nodo al otro
+    const prevEdgeKeys = window.__materializar ? new Set((lastEdgePairs || []).map(p => p.k)) : null;
+    const nowMs = performance.now();
 
     rawEdges.forEach(e => {
       const na = rawNodes[e.source];
@@ -2175,7 +2178,7 @@ window.onerror = function(msg, url, line, col, error) {
       const isNodesActive = na.active && nb.active;
 
       if (isInterActive && isNodesActive) {
-        activeEdgesList.push({ na, nb, inter });
+        activeEdgesList.push({ na, nb, inter, k: key, t0: (prevEdgeKeys && !prevEdgeKeys.has(key)) ? nowMs + Math.random() * 600 : 0 });
       }
     });
 
@@ -2237,7 +2240,13 @@ window.onerror = function(msg, url, line, col, error) {
         if (catCounts[n.cat] !== undefined) catCounts[n.cat]++;
         const sc = Math.min(5.2, Math.max(2.8, 2.6 + Math.sqrt(n.degree) * 0.45));
         n.sprite.scale.set(sc, sc, 1.0);
+        if (window.__materializar && !n._wasActive && window.gsap) {
+          gsap.killTweensOf(n.sprite.scale);
+          n.sprite.scale.set(0.01, 0.01, 1.0);
+          gsap.to(n.sprite.scale, { x: sc, y: sc, duration: 0.9, ease: 'back.out(2.4)', delay: Math.random() * 0.8 });
+        }
       }
+      n._wasActive = n.active;
     });
 
     for (let c = 0; c <= 5; c++) {
@@ -4915,9 +4924,14 @@ window.onerror = function(msg, url, line, col, error) {
       const attr = edgeGeo.attributes.position;
       if (attr && lastEdgePairs && attr.array.length >= lastEdgePairs.length * 6) {
         const arr = attr.array;
+        const nowE = performance.now();
         for (let i = 0; i < lastEdgePairs.length; i++) {
-          const pa = lastEdgePairs[i].na.sprite.position, pb = lastEdgePairs[i].nb.sprite.position, p = i * 6;
-          arr[p] = pa.x; arr[p + 1] = pa.y; arr[p + 2] = pa.z; arr[p + 3] = pb.x; arr[p + 4] = pb.y; arr[p + 5] = pb.z;
+          const L = lastEdgePairs[i];
+          const pa = L.na.sprite.position, pb = L.nb.sprite.position, p = i * 6;
+          let g = 1;
+          if (L.t0) { g = (nowE - L.t0) / 1100; if (g >= 1) { g = 1; L.t0 = 0; } else g = g <= 0 ? 0 : 1 - Math.pow(1 - g, 3); }
+          arr[p] = pa.x; arr[p + 1] = pa.y; arr[p + 2] = pa.z;
+          arr[p + 3] = pa.x + (pb.x - pa.x) * g; arr[p + 4] = pa.y + (pb.y - pa.y) * g; arr[p + 5] = pa.z + (pb.z - pa.z) * g;
         }
         attr.needsUpdate = true;
       }
