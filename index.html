@@ -1096,7 +1096,7 @@ window.onerror = function(msg, url, line, col, error) {
       <span>Anillos</span>
     </button>
 
-    <button class="glass-panel btn-flat active" id="btnAutoRot" onclick="opts.autoRotate = !opts.autoRotate; this.classList.toggle('active')">
+    <button class="glass-panel btn-flat active" id="btnAutoRot" onclick="toggleAutoRot(this)">
       <span>Giro 3D</span>
     </button>
 
@@ -1608,6 +1608,7 @@ window.onerror = function(msg, url, line, col, error) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
   scene.fog = new THREE.FogExp2(0x000000, 0.00065);
+  window.__scene = scene;   // video.html cambia el fondo a su paleta
 
   const sceneRoot = new THREE.Group();
   scene.add(sceneRoot);
@@ -3819,6 +3820,7 @@ window.onerror = function(msg, url, line, col, error) {
   };
 
   // Disposiciones Espaciales 3D
+  window.toggleAutoRot = (btn) => { opts.autoRotate = !opts.autoRotate; (btn || document.getElementById('btnAutoRot'))?.classList.toggle('active', opts.autoRotate); };
   window.setLayout = (type) => {
     opts.layout = type;
     document.querySelectorAll(".top-header .btn-flat").forEach(b => {
@@ -3870,24 +3872,36 @@ window.onerror = function(msg, url, line, col, error) {
         const p = gephiLayoutPos(n, type); tx = p.x; ty = p.y; tz = p.z;
       }
 
-      if (window.gsap) {
-        gsap.to(n.sprite.position, {
-          x: tx, y: ty, z: tz,
-          duration: 1.6,
-          ease: "power2.inOut",
-          onUpdate: () => {
-            n.x = n.sprite.position.x;
-            n.y = n.sprite.position.y;
-            n.z = n.sprite.position.z;
-            updateEdgeLinesGeometry();
-          }
-        });
-      } else {
-        n.sprite.position.set(tx, ty, tz);
-        n.x = tx; n.y = ty; n.z = tz;
-      }
+      // destino de cada nodo; UNA sola animación mueve todos (antes: 583 tweens que reconstruian
+      // las 3.387 aristas cada uno en cada cuadro -> se trababa en Por Grupos / Anillos)
+      n._lay = { fx: n.x, fy: n.y, fz: n.z, tx, ty, tz };
     });
+
+    if (layoutTween) layoutTween.kill();
+    const mover = (k) => {
+      for (let i = 0; i < rawNodes.length; i++) {
+        const n = rawNodes[i], L = n._lay;
+        if (!L) continue;
+        n.x = L.fx + (L.tx - L.fx) * k;
+        n.y = L.fy + (L.ty - L.fy) * k;
+        n.z = L.fz + (L.tz - L.fz) * k;
+        if (currentMorph >= 0.35) n.sprite.position.set(n.x, n.y, n.z);   // en red la respiracion ya coloca el sprite
+      }
+    };
+    if (window.gsap) {
+      const prog = { k: 0 };
+      layoutTween = gsap.to(prog, {
+        k: 1, duration: 1.6, ease: "power2.inOut",
+        onUpdate: () => mover(prog.k),
+        onComplete: () => { layoutTween = null; rawNodes.forEach(n => n.sprite.position.set(n.x, n.y, n.z)); updateEdgeLinesGeometry(); }
+      });
+    } else {
+      mover(1);
+      rawNodes.forEach(n => n.sprite.position.set(n.x, n.y, n.z));
+      updateEdgeLinesGeometry();
+    }
   };
+  let layoutTween = null;
 
   window.searchNode = (query) => {
     if (!query || !query.trim()) return;
